@@ -1,0 +1,12 @@
+{
+  "settings": {
+    "auto_login": {
+      "description": "When Claude Code is not logged in, open a terminal with `claude auth login` once per session. When off, a notification offers a Log in button instead.",
+      "label": "Log in automatically"
+    },
+    "refresh_minutes": {
+      "description": "How often to fetch your plan usage from Anthropic, in minutes.",
+      "label": "Refresh interval"
+    }
+  }
+}
