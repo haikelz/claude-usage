@@ -45,6 +45,36 @@ local function colorFor(percent)
   return "on_surface"
 end
 
+-- Noctalia's glyph set is Tabler only and has no Claude mark, so the icon is an
+-- image. setImage draws the file as-is and setGlyphColor does not recolor
+-- images, so the starburst is re-tinted whenever the usage color changes.
+local ICON_PATH = noctalia.pluginDir() and (noctalia.pluginDir() .. "/assets/claude.svg") or nil
+local iconColor = nil
+
+local function setIcon(role)
+  if ICON_PATH == nil then
+    barWidget.setGlyph("sparkles")
+    return
+  end
+  local hex = noctalia.getColor(role) or "#ffffff"
+  local dataDir = noctalia.pluginDataDir()
+  if dataDir == nil then
+    barWidget.setGlyph("sparkles")
+    return
+  end
+  local tinted = dataDir .. "/claude.svg"
+  if hex ~= iconColor then
+    local template = noctalia.readFile(ICON_PATH)
+    if type(template) == "string" and noctalia.writeFile(tinted, string.format(template, hex)) then
+      iconColor = hex
+    else
+      barWidget.setGlyph("sparkles")
+      return
+    end
+  end
+  barWidget.setImage(tinted, false, 14)
+end
+
 local function render()
   local status = snapshot.status
   local windows = type(snapshot.windows) == "table" and snapshot.windows or {}
@@ -72,17 +102,16 @@ local function render()
       table.insert(rows, { key = "Rate limited", value = "yes" })
       table.insert(rows, { key = "Next check", value = noctalia.formatTime("%H:%M", snapshot.nextFetchAt) })
     end
-    barWidget.setGlyph("sparkles")
+    -- The image is the icon, so it carries the color instead of glyph color.
     barWidget.setText(table.concat(parts, " · "))
     barWidget.setColor(colorFor(highest))
-    barWidget.setGlyphColor(colorFor(highest))
+    setIcon(colorFor(highest))
     barWidget.setTooltip(rows)
     return
   end
 
-  barWidget.setGlyph(status == "logged_out" and "login" or "sparkles")
   barWidget.setColor("on_surface_variant")
-  barWidget.setGlyphColor("on_surface_variant")
+  setIcon("on_surface_variant")
   if status == "loading" then
     barWidget.setText("…")
     barWidget.setTooltip("Claude Usage: loading")
