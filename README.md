@@ -38,7 +38,7 @@ Point a `path` source at this repository and enable the plugin once. Edits to
 next config reload.
 
 ```sh
-noctalia msg plugins source add claude-usage-dev path ~/Projects/haikel/claude-usage-monitoring
+noctalia msg plugins source add claude-usage path ~/Projects/haikel/claude-usage-monitoring
 noctalia msg plugins enable haikelz/claude-usage
 ```
 
